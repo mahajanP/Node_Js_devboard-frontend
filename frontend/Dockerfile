@@ -1,34 +1,18 @@
-# Stage 1 — build the app
-FROM dhi.io/node:26-dev AS build
+# By Prakash Mahajan
+# step 1 bring the base image
+FROM node:24
 
+# step 2 create a folder where code can stay
 WORKDIR /app
 
-COPY package*.json ./
-
-RUN npm install --legacy-peer-deps
-
-# Install vite explicitly if not already in package.json
-RUN npm list vite > /dev/null 2>&1 || npm install --no-save vite@5.4.11
-
+# step 3 copy the code from host machine to the container
 COPY . .
 
-RUN npm run build
+# step 4 install the required dependencies
+RUN npm install  --legacy-peer-deps
 
-# Stage 2 — distroless runtime (minimal, secure)
-FROM dhi.io/node:26
+# step 5 expose the port number for documentation purposes
+EXPOSE 5173
 
-WORKDIR /app
-
-# Copy built files from builder
-COPY --from=build /app/dist ./dist
-
-# Copy all node_modules from builder (includes vite)
-COPY --from=build /app/node_modules ./node_modules
-
-COPY vite.preview.config.js ./vite.config.js
-
-EXPOSE 4173
-
-# Use exec form for proper signal handling
-ENTRYPOINT ["node", "--no-warnings"]
-CMD ["./node_modules/.bin/vite", "preview", "--host", "0.0.0.0", "--port", "4173"]
+# step 6 run the application
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]

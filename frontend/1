@@ -1,0 +1,27 @@
+# By Prakah Mahajan
+
+# step 1 bring the base image
+
+FROM node:24
+
+# step 2 create a folder where code can stay 
+
+WORKDIR /app
+
+#step 3 copy the code form host  machine to container
+
+COPY . .
+
+# step 4 install the required depdencies 
+
+RUN npm install 
+
+# step 5 expose port number for documentation pupose
+
+EXPOSE 5173
+
+# step 6 run the applicatoin 
+
+CMD ["npm","run","dev","--","--host","0.0.0.0","--port","5173"]
+
+
